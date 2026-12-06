@@ -158,7 +158,23 @@ add("P3 right: board under middle siding band", box(906, 571, 1004, 585), SIDING
 add("P3 right: corner board by downspout", box(1006, 582, 1014, 722), SIDING, siding_like)
 add("P3 right: door casing", box(913, 680, 926, 750), SIDING, siding_like)
 add("P1 tower: left corner board", box(201, 182, 210, 300), SIDING, siding_like)
-add("P1 balcony box: side face", box(558, 66, 590, 118), SIDING, siding_like)
+add("P1 balcony box: side face", box(570, 92, 590, 118), SIDING, siding_like & (L < 185))
+protect("P1 sky/clouds above balcony box", box(540, 30, 640, 96), (lab == SIDING) & ((blueness > 0.42) | (L > 185)))
+
+# Beige porch floor bands between the upper and lower porches are painted
+# with the wall colour (owner decision 2026-12-06). Only the beige paint is
+# included: the white building-number sign plates and their lettering stay.
+PORCH_BANDS = [
+    box(455, 224, 560, 242),    # P1
+    box(805, 215, 912, 240),    # P2 left building
+    box(1160, 205, 1280, 222),  # P2 right building
+    box(180, 666, 300, 678),    # P3 left buildings
+    box(640, 662, 728, 680),    # P3 middle building
+    box(776, 656, 892, 674),    # P3 right building, left porch
+    box(1008, 655, 1210, 676),  # P3 right building, right porch (incl. corner return)
+]
+for i, zone in enumerate(PORCH_BANDS):
+    add(f"porch band {i}", zone, WALL, beige & ~foliage)
 
 # Doors, light fixtures and the electrical box stay original.
 DOORS = [
@@ -212,6 +228,9 @@ def guided(guide, src, rad=2, eps=1e-3):
     return box_mean(a, rad) * guide + box_mean(bb, rad)
 
 
+band_zone = np.zeros((H, Wd), bool)
+for z in PORCH_BANDS:
+    band_zone |= z
 guide = L / 255.0
 soft = {}
 for lv in (WALL, SIDING):
@@ -222,7 +241,8 @@ for lv in (WALL, SIDING):
     q[~near] = 0
     q[core] = 1
     # never let soft edges creep onto hard-protected content
-    q[very_dark | foliage | beige] = np.minimum(q[very_dark | foliage | beige], hard[very_dark | foliage | beige])
+    keep_out = very_dark | foliage | (beige & ~band_zone)
+    q[keep_out] = np.minimum(q[keep_out], hard[keep_out])
     q[q < 0.03] = 0
     soft[lv] = q
 

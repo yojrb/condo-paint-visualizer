@@ -174,9 +174,11 @@ The supplied masks were preliminary. `tools/refine_masks.py` refines them reprod
 
 Rules applied:
 
-- **Protected everywhere:** beige building-number bands, foliage, very dark pixels (screens,
-  windows, deep shadows), and bright white coping, trim and downspouts inside the siding mask.
-  Trim is deliberately kept white.
+- **Protected everywhere:** foliage, very dark pixels (screens, windows, deep shadows), and
+  bright white coping, trim and downspouts inside the siding mask. Trim is deliberately kept
+  white.
+- **Porch bands painted as wall:** the beige bands between the upper and lower porches take the
+  wall color. The white building-number sign plates on them stay unchanged.
 - **Protected areas:** doors, light fixtures and the electrical box.
 - **Corrections found by visual inspection.** Coordinates are in the 1280×960 collage; see
   `source-assets/mask-refinement-report.json`.
@@ -191,7 +193,8 @@ Rules applied:
   - Top-right photo: the missed vertical siding beside the porch, the walls behind the palms,
     and the white pilaster of the right-hand building.
   - Top-left photo: the tower's left corner board and the side face of the balcony box.
-  - Siding paint that had spilled onto porch screens and sign bands was removed.
+  - Siding paint that had spilled onto porch screens, and onto the clouds above the top-left
+    balcony box, was removed.
 - **Edge-aware antialiasing:** a guided filter that uses the photo as a guide makes soft mask
   edges follow real edges in the photo.
 
@@ -252,8 +255,8 @@ Escape, keyboard selection, no horizontal scrolling, and debug-mode gating.
   few edges remain approximate by 1–2 px: behind tree branches, palm fronds, and the small
   far-left building in the panorama. Under the dense tree canopy in the middle of the panorama,
   wall shows through gaps in the leaves, and some gaps keep the original color.
-- Trim, coping, downspouts, doors, porch interiors behind the screens, and the beige sign bands
-  are intentionally not painted.
+- Trim, coping, downspouts, doors, porch interiors behind the screens and the white
+  building-number sign plates are intentionally not painted.
 - Saved combinations live in the visitor's own browser only. They don't sync between devices
   and aren't visible to the association.
 

@@ -8,11 +8,11 @@
     "siding_px": 80917
   },
   "refined": {
-    "wall_px_hard": 79881,
-    "siding_px_hard": 84484,
-    "wall_coverage": 78698.64054031223,
-    "siding_coverage": 83928.23128859329,
-    "overlap_px": 1129,
+    "wall_px_hard": 83324,
+    "siding_px_hard": 83851,
+    "wall_coverage": 82052.8730915988,
+    "siding_coverage": 83304.40139164368,
+    "overlap_px": 1151,
     "max_sum": 255
   },
   "corrections": [
@@ -149,7 +149,47 @@
     {
       "name": "P1 balcony box: side face",
       "op": "add",
-      "pixels": 577
+      "pixels": 2
+    },
+    {
+      "name": "P1 sky/clouds above balcony box",
+      "op": "protect",
+      "pixels": 43
+    },
+    {
+      "name": "porch band 0",
+      "op": "add",
+      "pixels": 366
+    },
+    {
+      "name": "porch band 1",
+      "op": "add",
+      "pixels": 345
+    },
+    {
+      "name": "porch band 2",
+      "op": "add",
+      "pixels": 747
+    },
+    {
+      "name": "porch band 3",
+      "op": "add",
+      "pixels": 198
+    },
+    {
+      "name": "porch band 4",
+      "op": "add",
+      "pixels": 313
+    },
+    {
+      "name": "porch band 5",
+      "op": "add",
+      "pixels": 433
+    },
+    {
+      "name": "porch band 6",
+      "op": "add",
+      "pixels": 1073
     },
     {
       "name": "door/fixture 0",
