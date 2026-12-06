@@ -1,0 +1,200 @@
+{
+  "size": [
+    1280,
+    960
+  ],
+  "original": {
+    "wall_px": 79002,
+    "siding_px": 80917
+  },
+  "refined": {
+    "wall_px_hard": 79881,
+    "siding_px_hard": 84484,
+    "wall_coverage": 78698.64054031223,
+    "siding_coverage": 83928.23128859329,
+    "overlap_px": 1129,
+    "max_sum": 255
+  },
+  "corrections": [
+    {
+      "name": "P3 middle stucco labelled siding (A)",
+      "op": "relabel",
+      "pixels": 786
+    },
+    {
+      "name": "P3 middle stucco labelled siding (B)",
+      "op": "relabel",
+      "pixels": 0
+    },
+    {
+      "name": "P3 middle stucco missed",
+      "op": "add",
+      "pixels": 1286
+    },
+    {
+      "name": "P3 middle siding labelled wall",
+      "op": "relabel",
+      "pixels": 416
+    },
+    {
+      "name": "P3 middle siding missed",
+      "op": "add",
+      "pixels": 211
+    },
+    {
+      "name": "P3 far-left siding box",
+      "op": "add",
+      "pixels": 166
+    },
+    {
+      "name": "P3 far-left siding box labelled wall",
+      "op": "relabel",
+      "pixels": 0
+    },
+    {
+      "name": "P3 far-left stucco",
+      "op": "add",
+      "pixels": 633
+    },
+    {
+      "name": "P3 far-left stucco lower",
+      "op": "add",
+      "pixels": 184
+    },
+    {
+      "name": "P3 left siding box labelled wall",
+      "op": "relabel",
+      "pixels": 130
+    },
+    {
+      "name": "P3 left siding box",
+      "op": "add",
+      "pixels": 59
+    },
+    {
+      "name": "P3 left siding column labelled wall",
+      "op": "relabel",
+      "pixels": 368
+    },
+    {
+      "name": "P3 left siding column",
+      "op": "add",
+      "pixels": 594
+    },
+    {
+      "name": "P3 left stucco",
+      "op": "add",
+      "pixels": 142
+    },
+    {
+      "name": "P3 siding column w/ fixture",
+      "op": "add",
+      "pixels": 1774
+    },
+    {
+      "name": "P3 siding column labelled wall",
+      "op": "relabel",
+      "pixels": 0
+    },
+    {
+      "name": "P3 wall right of porch",
+      "op": "add",
+      "pixels": 1148
+    },
+    {
+      "name": "P3 shaded end of siding box",
+      "op": "protect",
+      "pixels": 48
+    },
+    {
+      "name": "P2 vertical siding beside porch",
+      "op": "add",
+      "pixels": 1318
+    },
+    {
+      "name": "P2 walls behind palms",
+      "op": "add",
+      "pixels": 988
+    },
+    {
+      "name": "P2 white pilaster of right building",
+      "op": "add",
+      "pixels": 1328
+    },
+    {
+      "name": "P3 right: board under upper siding band",
+      "op": "add",
+      "pixels": 1169
+    },
+    {
+      "name": "P3 right: board under middle siding band",
+      "op": "add",
+      "pixels": 254
+    },
+    {
+      "name": "P3 right: corner board by downspout",
+      "op": "add",
+      "pixels": 821
+    },
+    {
+      "name": "P3 right: door casing",
+      "op": "add",
+      "pixels": 531
+    },
+    {
+      "name": "P1 tower: left corner board",
+      "op": "add",
+      "pixels": 728
+    },
+    {
+      "name": "P1 balcony box: side face",
+      "op": "add",
+      "pixels": 577
+    },
+    {
+      "name": "door/fixture 0",
+      "op": "protect",
+      "pixels": 181
+    },
+    {
+      "name": "door/fixture 1",
+      "op": "protect",
+      "pixels": 233
+    },
+    {
+      "name": "door/fixture 2",
+      "op": "protect",
+      "pixels": 70
+    },
+    {
+      "name": "door/fixture 3",
+      "op": "protect",
+      "pixels": 211
+    },
+    {
+      "name": "door/fixture 4",
+      "op": "protect",
+      "pixels": 294
+    },
+    {
+      "name": "door/fixture 5",
+      "op": "protect",
+      "pixels": 7
+    },
+    {
+      "name": "door/fixture 6",
+      "op": "protect",
+      "pixels": 198
+    },
+    {
+      "name": "door/fixture 7",
+      "op": "protect",
+      "pixels": 108
+    },
+    {
+      "name": "P3 porch screen spill",
+      "op": "protect",
+      "pixels": 122
+    }
+  ]
+}
