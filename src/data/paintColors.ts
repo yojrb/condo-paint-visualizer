@@ -1,4 +1,5 @@
 import type { ColorFamily, PaintColor } from '../types'
+import { SW_CATALOG } from './swCatalog'
 
 /**
  * The 15 HGTV Home by Sherwin-Williams colors under consideration.
@@ -48,22 +49,86 @@ export const PAINT_COLORS: readonly PaintColor[] = ROWS.map(([name, num, hex, lr
     family,
     sourceUrl: `https://www.hgtvhomebysherwinwilliams.com/en/colors/browse-colors/${fam}/${slug(name)}-hgsw${num}`,
     verification: 'official' as const,
+    curated: true,
   }
 })
 
 const BY_ID = new Map(PAINT_COLORS.map((c) => [c.id, c]))
 
+const hexToRgb = (hex: string): [number, number, number] => {
+  const n = parseInt(hex.replace('#', ''), 16)
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+}
+
+let catalog: Map<string, PaintColor> | null = null
+
 /**
- * Look up a paint by id ("7037"), full code ("HGSW7037", any case) or
- * SW number ("SW7037"). Returns undefined for unknown values.
+ * The full Sherwin-Williams color list (official ColorSnap spreadsheet,
+ * see swCatalog.ts), parsed on first use.
+ */
+function swCatalog(): Map<string, PaintColor> {
+  if (catalog) return catalog
+  catalog = new Map()
+  for (const line of SW_CATALOG.split('\n')) {
+    const [num, name, hex] = line.split('|')
+    if (!num || !name || !hex) continue
+    catalog.set(num, {
+      id: num,
+      name,
+      manufacturer: 'Sherwin-Williams',
+      code: `SW ${num}`,
+      swCode: `SW ${num}`,
+      hex: `#${hex}`,
+      rgb: hexToRgb(hex),
+      verification: 'official',
+      curated: false,
+    })
+  }
+  return catalog
+}
+
+/** Extract the 4-digit number from "7037", "SW 7037", "sw7037", "HGSW7037", "SW-7037". */
+export function parsePaintCode(value: string | null | undefined): string | undefined {
+  if (!value) return undefined
+  const v = value.trim().toUpperCase().replace(/[\s#-]+/g, '')
+  const m = /^(?:HGSW|SW)?(\d{4})$/.exec(v)
+  return m ? m[1] : undefined
+}
+
+/**
+ * Look up a paint by id ("7037"), full code ("HGSW7037", any case) or SW
+ * number ("SW 7008"). The 15 sample-card colors are checked first, then the
+ * full Sherwin-Williams catalog. Returns undefined for unknown values.
  */
 export function findPaint(value: string | null | undefined): PaintColor | undefined {
-  if (!value) return undefined
-  const v = value.trim().toUpperCase().replace(/\s+/g, '')
-  const m = /^(?:HGSW|SW)?(\d{4})$/.exec(v)
-  return m ? BY_ID.get(m[1]) : undefined
+  const num = parsePaintCode(value)
+  if (!num) return undefined
+  return BY_ID.get(num) ?? swCatalog().get(num)
 }
 
 export function isValidPaintId(value: string | null | undefined): boolean {
   return findPaint(value) !== undefined
+}
+
+/** Number of colors in the bundled Sherwin-Williams catalog. */
+export function catalogSize(): number {
+  return swCatalog().size
+}
+
+/**
+ * Catalog colors whose name contains `query` (accents ignored), for
+ * suggestions while typing a name instead of a number.
+ */
+export function searchPaintsByName(query: string, limit = 6): PaintColor[] {
+  const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const q = fold(query.trim())
+  if (q.length < 2) return []
+  const starts: PaintColor[] = []
+  const contains: PaintColor[] = []
+  for (const p of swCatalog().values()) {
+    const n = fold(p.name)
+    if (n.startsWith(q)) starts.push(p)
+    else if (n.includes(q)) contains.push(p)
+  }
+  return [...starts, ...contains].slice(0, limit).map((p) => BY_ID.get(p.id) ?? p)
 }

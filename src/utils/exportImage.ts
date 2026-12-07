@@ -67,7 +67,7 @@ function drawColorBlock(ctx: CanvasRenderingContext2D, surface: Surface, combo: 
   ctx.fillText(info.name, tx, y + 36 * scale, tw)
   ctx.fillStyle = MUTED
   ctx.font = `500 ${Math.round(26 * scale)}px ${FONT}`
-  ctx.fillText(info.isOriginal ? 'Existing paint (unchanged)' : `${info.code} · HGTV Home by Sherwin-Williams`, tx, y + 84 * scale, tw)
+  ctx.fillText(info.isOriginal ? 'Existing paint (unchanged)' : `${info.code} · ${info.manufacturer}`, tx, y + 84 * scale, tw)
   return sw
 }
 

@@ -4,6 +4,8 @@ import type { Combination, Selection, Surface } from '../types'
 import { DEFAULT_RENDER_CONFIG, cloneConfig, type RenderConfig } from '../data/renderConfig'
 import { usePaintRenderer } from '../hooks/usePaintRenderer'
 import { useSavedCombinations } from '../hooks/useSavedCombinations'
+import { useCustomColors } from '../hooks/useCustomColors'
+import { extraColorIds } from '../utils/customColors'
 import { useInitialUrlState, useSyncUrl } from '../hooks/useShareableUrl'
 import { buildShareUrl, sameCombo } from '../utils/urlState'
 import { comparisonFilename, exportFilename, type ExportFormat } from '../utils/filenameUtils'
@@ -11,6 +13,7 @@ import { canvasToBlob, composeComparisonExport, composeSingleExport, downloadBlo
 import { copyText, shareLink } from '../utils/share'
 import { BuildingPreview } from './BuildingPreview'
 import { ColorSelector } from './ColorSelector'
+import { AddColorForm } from './AddColorForm'
 import { SelectedColors } from './SelectedColors'
 import { ActionToolbar } from './ActionToolbar'
 import { ExportDialog } from './ExportDialog'
@@ -31,6 +34,7 @@ export function PaintVisualizer() {
   const [config, setConfig] = useState<RenderConfig>(() => cloneConfig(DEFAULT_RENDER_CONFIG))
   const renderer = usePaintRenderer(config)
   const savedApi = useSavedCombinations()
+  const customColors = useCustomColors()
 
   const [combo, setCombo] = useState<Combination>(initial.combo)
   const [showOriginal, setShowOriginal] = useState(false)
@@ -118,6 +122,16 @@ export function PaintVisualizer() {
     setCompare({ a: { ...combo }, b: b ? { walls: b.walls, siding: b.siding } : { walls: fallbackB.walls, siding: fallbackB.siding } })
     requestAnimationFrame(() => compareRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
+
+  const removeCustomColor = (id: string) => {
+    customColors.remove(id)
+    if (combo.walls === id || combo.siding === id) {
+      setCombo((c) => ({ walls: c.walls === id ? 'original' : c.walls, siding: c.siding === id ? 'original' : c.siding }))
+      toast('Color removed. That surface is back to its original color.')
+    }
+  }
+
+  const extraIds = extraColorIds(customColors.ids, combo, ...(compare ? [compare.a, compare.b] : []))
 
   const statusBadge = isAllOriginal ? 'Original photo' : displayOriginal ? 'Original photo' : 'Proposed colors'
 
@@ -219,8 +233,15 @@ export function PaintVisualizer() {
             />
           </div>
           <div className="space-y-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-200">
-            <ColorSelector surface="walls" value={combo.walls} onChange={setSurface('walls')} />
-            <ColorSelector surface="siding" value={combo.siding} onChange={setSurface('siding')} />
+            <ColorSelector surface="walls" value={combo.walls} onChange={setSurface('walls')} extraIds={extraIds} onRemoveExtra={removeCustomColor} />
+            <ColorSelector surface="siding" value={combo.siding} onChange={setSurface('siding')} extraIds={extraIds} onRemoveExtra={removeCustomColor} />
+            <AddColorForm
+              onUse={(paint, surface) => {
+                customColors.add(paint.id)
+                setSurface(surface)(paint.id)
+                toast(`${paint.name} (${paint.code}) is now on the ${surface}.`)
+              }}
+            />
           </div>
         </section>
       </div>
@@ -233,6 +254,7 @@ export function PaintVisualizer() {
             onChange={(side, c) => setCompare((s) => (s ? { ...s, [side]: c } : s))}
             current={combo}
             saved={savedApi.saved}
+            extraIds={extraIds}
             render={renderer.render}
             onClose={() => setCompare(null)}
             onExport={doCompareExport}
@@ -268,7 +290,7 @@ export function PaintVisualizer() {
       <footer className="border-t border-stone-200 pt-4 pb-8 text-sm text-stone-600">
         <p>{DISCLAIMER}</p>
         <p className="mt-2">
-          Paint names, codes and digital color values: HGTV Home by Sherwin-Williams. This independent community tool is not affiliated with or endorsed by
+          Paint names, codes and digital color values: HGTV Home by Sherwin-Williams and Sherwin-Williams. This independent community tool is not affiliated with or endorsed by
           Sherwin-Williams.
         </p>
       </footer>

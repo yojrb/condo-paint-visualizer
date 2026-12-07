@@ -14,7 +14,10 @@ export interface PaintColor {
   id: string
   name: string
   manufacturer: string
-  /** Code printed on the HGTV Home by Sherwin-Williams sample card, e.g. "HGSW7037". */
+  /**
+   * Code shown to people: "HGSW7037" for the 15 sample-card colors, "SW 7008"
+   * for colors added from the full Sherwin-Williams catalog.
+   */
   code: string
   /** Equivalent Sherwin-Williams color number, e.g. "SW 7037". */
   swCode: string
@@ -22,7 +25,10 @@ export interface PaintColor {
   rgb: [number, number, number]
   /** Light Reflectance Value, when published. */
   lrv?: number
-  family: ColorFamily
+  /** Present for the 15 sample-card colors. */
+  family?: ColorFamily
+  /** true for the 15 colors on the association's sample cards. */
+  curated: boolean
   sourceUrl?: string
   verification: VerificationStatus
   note?: string

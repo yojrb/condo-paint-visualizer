@@ -190,3 +190,49 @@ test('debug mode shows mask inspection only when requested', async ({ page }) =>
   await expect(page.getByRole('heading', { name: /Developer mask inspection/ })).toBeVisible()
   await expect(page.getByText('✔ match')).toBeVisible()
 })
+
+test('adds any Sherwin-Williams color by number and remembers it', async ({ page }) => {
+  await page.goto('./')
+  await ready(page)
+  const before = await previewColor(page, ...WALL)
+  const input = page.getByLabel('Sherwin-Williams color number or name')
+  await input.fill('SW 6258')
+  await expect(page.getByRole('status').filter({ hasText: 'Tricorn Black' })).toBeVisible()
+  await page.getByRole('button', { name: 'Use on walls' }).click()
+  await expect(page).toHaveURL(/walls=6258&siding=original/)
+  const after = await previewColor(page, ...WALL)
+  expect(after[0]).toBeLessThan(before[0] - 100)
+  await expect(page.getByLabel('Tricorn Black, SW 6258').first()).toBeChecked()
+
+  // remembered after reload, in both grids
+  await page.goto('./')
+  await ready(page)
+  await expect(page.getByLabel('Tricorn Black, SW 6258')).toHaveCount(2)
+
+  // removing a color in use returns that surface to its original color
+  await page.getByRole('group', { name: 'Siding Color' }).getByText('Tricorn Black').click()
+  await expect(page).toHaveURL(/siding=6258/)
+  await page.getByRole('button', { name: 'Remove Tricorn Black from my added colors' }).first().click()
+  await expect(page).not.toHaveURL(/6258/)
+  await expect(page.getByLabel('Tricorn Black, SW 6258')).toHaveCount(0)
+})
+
+test('finds colors by name and explains unknown numbers', async ({ page }) => {
+  await page.goto('./')
+  await ready(page)
+  const input = page.getByLabel('Sherwin-Williams color number or name')
+  await input.fill('alab')
+  await page.getByRole('list', { name: 'Matching colors' }).getByRole('button', { name: /Alabaster/ }).click()
+  await page.getByRole('button', { name: 'Use on siding' }).click()
+  await expect(page).toHaveURL(/siding=7008/)
+  await input.fill('HGSW0000')
+  await expect(page.getByText(/No Sherwin-Williams color numbered SW 0000/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Use on walls' })).toBeDisabled()
+})
+
+test('shared links with any Sherwin-Williams color show it as a swatch', async ({ page }) => {
+  await page.goto('./?walls=7008&siding=6249')
+  await ready(page)
+  await expect(page.getByLabel('Alabaster, SW 7008').first()).toBeChecked()
+  await expect(page.getByText('SW 7008').first()).toBeVisible()
+})

@@ -38,12 +38,15 @@ Development-only image tooling: Python 3 with numpy, Pillow and scipy (`tools/re
 public/assets/            photo, refined masks, paint-sample photo, supplied mask preview
 source-assets/original/   the masks exactly as supplied (never deployed)
 source-assets/            refined-mask preview + refinement report (JSON)
-src/data/paintColors.ts   the 15 paints (single source of truth)
+src/data/paintColors.ts   the 15 paints (single source of truth) + catalog lookup
+src/data/swCatalog.ts     full Sherwin-Williams color list (generated, do not edit)
+source-assets/sherwin-williams/  official SW color spreadsheet the catalog is built from
 src/data/renderConfig.ts  rendering calibration
 src/utils/recolorImage.ts the recoloring engine (shared by preview, thumbnails and exports)
 src/utils/exportImage.ts  export layouts
 src/components/           UI
 tools/refine_masks.py     reproducible mask refinement
+tools/build_sw_catalog.py regenerates src/data/swCatalog.ts from the SW spreadsheet
 tools/render-samples.ts   render test combinations to PNG from the command line
 tests/unit, tests/e2e     automated tests
 ```
@@ -117,6 +120,27 @@ Edit the `ROWS` list in `src/data/paintColors.ts`. Each row is name, 4-digit num
 family and the HGTV family URL slug. The number becomes the URL id (`?walls=7037`) and must be
 unique. Then run `npm test`. One unit test pins the approved list of 15 colors, so update it
 deliberately when the palette changes.
+
+### Trying other Sherwin-Williams colors
+
+Below the swatches, **Try another Sherwin-Williams color** accepts a color number in any common
+spelling (`SW 7008`, `HGSW7008`, `sw7008`, `7008`) or part of a color name ("alab" suggests
+Alabaster). **Use on walls** or **Use on siding** adds the color as a swatch in both grids and
+selects it. Added colors are remembered in this browser (LocalStorage, up to 24). The × on an
+added swatch removes it, and any surface using it goes back to its original color.
+
+Added colors work everywhere the 15 do: shareable links (`?walls=7008&siding=6258`), saved
+combinations, comparison mode and exports. They are labeled with their Sherwin-Williams code
+(`SW 7008`); the 15 sample-card colors keep their HGSW codes. A shared link that uses any catalog
+color shows that color as a swatch for the person who opens it.
+
+The catalog is Sherwin-Williams' official **ColorSnap® Excel spreadsheet** from
+[Downloadable Color Palettes](https://www.sherwin-williams.com/architects-specifiers-designers/color/color-tools/downloadable-color-palettes)
+(1,526 colors, sheet dated 2019-03-13, kept in `source-assets/sherwin-williams/`). Its HEX values
+match the 15 verified colors exactly (a unit test checks this). Colors introduced after March 2019
+are not in that sheet and show a "not found" message. To refresh the list, download a newer
+spreadsheet, update the path in `tools/build_sw_catalog.py` and run
+`python tools/build_sw_catalog.py` (needs `openpyxl`).
 
 ## Photographic recoloring engine
 
